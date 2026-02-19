@@ -141,7 +141,7 @@ namespace InstantPets
 				return;
 
 			Pet pet = pets.First();
-			Utils.SetSpecies(pet: pet, isCat: !(pet is Cat), isMessageVisible: true);
+			Utils.SetSpecies(pet: pet, isCat: !(pet.petType.Value == Pet.type_cat), isMessageVisible: true);
 		}
 
 		private static void pet_rename(string s, string[] args)

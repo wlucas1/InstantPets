@@ -14,9 +14,9 @@ namespace InstantPets
 		private static IModHelper Helper;
 		private static IMonitor Monitor;
 
-		private const int EventIdCat = 1590166;
-		private const int EventIdDog = 897405;
-		private const int EventIdCave = 65;
+		private const string EventIdCat = "1590166";
+		private const string EventIdDog = "897405";
+		private const string EventIdCave = "65";
 		private const string MailIdRejected = "rejectedPet";
 		private const string MailIdLoved = "petLoveMessage";
 		private const int CaveIdMushroom = 2;
@@ -143,7 +143,7 @@ namespace InstantPets
 			Utils.SetRejectedMail(isRejected: false);
 			Game1.MasterPlayer.eventsSeen.Remove(isCatPerson ? Utils.EventIdDog : Utils.EventIdCat);
 			Game1.MasterPlayer.eventsSeen.Add(isCatPerson ? Utils.EventIdCat : Utils.EventIdDog);
-			Game1.MasterPlayer.catPerson = isCatPerson;
+			Game1.MasterPlayer.whichPetType = isCatPerson ? Pet.type_cat : Pet.type_dog;
 
 			Utils.Monitor.Log($"Set pet preference to {(isCatPerson ? "cat" : "dog")}.",
 				isMessageVisible ? LogLevel.Debug : LogLevel.Trace);
@@ -151,10 +151,10 @@ namespace InstantPets
 
 		public static void SetBreed(Pet pet, int whichBreed, bool setForPlayer, bool isMessageVisible)
 		{
-			pet.whichBreed.Value = whichBreed;
+			pet.whichBreed.Value = whichBreed.ToString();
 			if (setForPlayer)
 			{
-				Game1.MasterPlayer.whichPetBreed = whichBreed;
+				Game1.MasterPlayer.whichPetBreed = whichBreed.ToString();
 			}
 
 			pet.playContentSound();
@@ -164,18 +164,17 @@ namespace InstantPets
 
 		public static void SetSpecies(Pet pet, bool isCat, bool isMessageVisible)
 		{
-			if ((pet is Cat && isCat) || (pet is Dog && !isCat))
+			string petType = isCat ? Pet.type_cat : Pet.type_dog;
+			if (pet.petType.Value == petType)
 			{
-				Utils.Monitor.Log($"'{pet.Name}' is already a {pet.GetType().Name}.",
+				Utils.Monitor.Log($"'{pet.Name}' is already a {pet.petType}.",
 					isMessageVisible ? LogLevel.Debug : LogLevel.Trace);
 				return;
 			}
 
 			Vector2 tileLocation = Utility.recursiveFindOpenTileForCharacter(
-				c: pet, l: Game1.currentLocation, tileLocation: Game1.player.getTileLocation(), maxIterations: 30, allowOffMap: false);
-			Pet newPet = isCat
-				? (Pet)(new Cat(xTile: (int)tileLocation.X, yTile: (int)tileLocation.Y, breed: pet.whichBreed.Value))
-				: (Pet)(new Dog(xTile: (int)tileLocation.X, yTile: (int)tileLocation.Y, breed: pet.whichBreed.Value));
+				c: pet, l: Game1.currentLocation, tileLocation: Game1.player.Tile, maxIterations: 30, allowOffMap: false);
+			Pet newPet = new Pet(xTile: (int)tileLocation.X, yTile: (int)tileLocation.Y, petBreed: pet.whichBreed.Value, petType:petType);
 
 			newPet.whichBreed.Value = pet.whichBreed.Value;
 			newPet.isSleepingOnFarmerBed.Value = pet.isSleepingOnFarmerBed.Value;
@@ -221,7 +220,7 @@ namespace InstantPets
 					}
 					else
 					{
-						pet.currentLocation.explode(tileLocation: pet.getTileLocation(), radius: 0, who: Game1.player, damageFarmers: false, damage_amount: 0);
+						pet.currentLocation.explode(tileLocation: pet.Tile, radius: 0, who: Game1.player, damageFarmers: false, damage_amount: 0);
 					}
 				}
 				else
@@ -312,7 +311,7 @@ namespace InstantPets
 		public static void Explode(NPC chara)
 		{
 			string[] text = new [] { "Ooof!", "Ouch!", "Argh!", "Ahhh!", "My bones!", "Aaaugh!", "Blast!", "KA-POW!" };
-			chara.currentLocation.explode(tileLocation: chara.getTileLocation(), radius: 2, who: Game1.player, damageFarmers: false, damage_amount: 0);
+			chara.currentLocation.explode(tileLocation: chara.Tile, radius: 2, who: Game1.player, damageFarmers: false, damage_amount: 0);
 			chara.showTextAboveHead(text[Game1.random.Next(0, text.Length)]);
 			Game1.flashAlpha = 0.75f;
 		}
